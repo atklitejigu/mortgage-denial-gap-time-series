@@ -63,3 +63,33 @@ def test_recent_extract(tmp_path):
     assert df["group"].tolist() == ["black", "hispanic"]
     assert df["loan_amount_k"].iloc[0] == 405
     assert df["state"].iloc[0] == "51"
+
+
+def test_recent_rich_extract(tmp_path):
+    from src import download_recent_rich
+    base = {"activity_year": "2022", "lei": "ABC", "state_code": "VA", "county_code": "51013",
+            "action_taken": "3", "loan_type": "1", "lien_status": "1", "occupancy_type": "1",
+            "construction_method": "1", "total_units": "1", "business_or_commercial_purpose": "2",
+            "open-end_line_of_credit": "2", "reverse_mortgage": "2", "loan_amount": "405000",
+            "income": "95", "debt_to_income_ratio": "36", "loan_to_value_ratio": "95.5",
+            "applicant_ethnicity-1": "2", "applicant_race-1": "3", "applicant_race-2": "",
+            "applicant_race-3": "", "applicant_race-4": "", "applicant_race-5": "",
+            "census_tract": "51013100100", "property_value": "425000", "loan_term": "360",
+            "conforming_loan_limit": "C", "interest_only_payment": "2", "balloon_payment": "2",
+            "negative_amortization": "2", "other_nonamortizing_features": "2",
+            "applicant_age": "25-34", "applicant_sex": "1", "co-applicant_age": "9999",
+            "submission_of_application": "1", "initially_payable_to_institution": "1",
+            "preapproval": "2", "aus-1": "1", "applicant_credit_score_type": "1",
+            "tract_minority_population_percent": "40.5", "tract_to_msa_income_percentage": "110",
+            "tract_median_age_of_housing_units": "35", "tract_owner_occupied_units": "900",
+            "ffiec_msa_md_median_family_income": "150000"}
+    manufactured = dict(base, construction_method="2")
+    joint = dict(base, **{"co-applicant_age": "35-44", "balloon_payment": "1"})
+    p = tmp_path / "s.csv"
+    pd.DataFrame([base, manufactured, joint]).to_csv(p, index=False)
+    df = download_recent_rich.extract(2022, p)
+    assert len(df) == 2
+    assert df["property_value_k"].iloc[0] == 425
+    assert df["coapp"].tolist() == [0, 1]
+    assert df["nonstandard"].tolist() == [0, 1]
+    assert df["age"].iloc[0] == "25-34"

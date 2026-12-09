@@ -8,7 +8,8 @@ This project measures how much more often Black applicants are denied home purch
 2. **It survives detailed underwriting controls.** From 2018, when HMDA reports debt to income and loan to value ratios, adding both still leaves a gap of 4.0 to 5.1 points, and it has risen since 2021 (4.0 in 2021, 5.1 in 2025).
 3. **It appears almost everywhere.** Estimated metro by metro, the adjusted gap is positive in 99.9% of 2,066 metro years and statistically significant in 94.6%.
 4. **Tight credit and flat house prices widen it.** Within the same area over time, a 1 point rise in the White denial rate goes with a 0.24 to 0.29 point rise in the Black gap, so tightening falls more than proportionally on Black applicants. One extra point of house price growth narrows the gap by 0.04 to 0.07 points. Local unemployment has no clear effect once area and year are held fixed.
-5. **Its own history is the best forecast.** In rolling one year ahead forecasts for 2014 to 2025, a simple 3 year average beat models that add economic drivers. About half of the year to year movement in a metro's estimated gap is sampling noise, so averaging pays and extra predictors overfit.
+5. **Every other variable public HMDA reports explains little of it.** Adding home value, loan terms, applicant age (a proxy for first time buyers), sex, co-applicant, broker or direct application, preapproval, underwriting system and credit score model, and then comparing applicants in the same census tract, leaves 79% of the gap in 2018 and 88% in 2025. With all controls the gap still rises, from 3.9 points in 2018 to 4.6 points in 2025.
+6. **Its own history is the best forecast.** In rolling one year ahead forecasts for 2014 to 2025, a simple 3 year average beat models that add economic drivers. About half of the year to year movement in a metro's estimated gap is sampling noise, so averaging pays and extra predictors overfit.
 
 ![National gap](results/figures/fig1_national_gaps.png)
 
@@ -21,6 +22,10 @@ Share of decided home purchase applications denied, by group. Denial rates halve
 ![Metro gaps](results/figures/fig3_metro_gaps.png)
 
 Distribution of adjusted gaps across metros (CBSAs with at least 300 Black and 300 White decided applications in the year).
+
+![Robustness](results/figures/fig6_robustness.png)
+
+Adjusted Black gap, 2018 to 2025, as more variables are added. Every line uses the same applicants.
 
 ![Drivers](results/figures/fig5_drivers.png)
 
@@ -60,6 +65,17 @@ Income and loan to income enter as 20 quantile bins within each year. The full m
 
 **Drivers.** Area gaps are regressed on state unemployment, state house price growth and the area's White denial rate, with area and year fixed effects. Metros take the drivers of the state holding most of their counties. A national model replaces year effects with the mortgage rate and a linear trend.
 
+**Robustness ladder (2018 to 2025).** A second extract keeps every applicant, loan, application and neighborhood field public HMDA reports. Starting from the full model, controls are added in groups: (2) property value, loan term, conforming or jumbo, non amortizing features; (3) applicant age, sex, co-applicant; (4) broker or direct application, preapproval, automated underwriting system, credit score model; (5) tract income relative to the metro, age of housing, tract minority share; (6) step 4 controls with census tract fixed effects in place of county. Missing values form their own category, so every step uses the same applicants. Steps 5 and 6 compare applicants within similar or the same neighborhoods; if lenders treat minority neighborhoods differently, these steps absorb part of the disparity and so are a conservative lower bound.
+
+| Year | Full model | + loan | + borrower | + application | + area | Same tract |
+|---|---|---|---|---|---|---|
+| 2018 | 4.94 | 4.83 | 4.52 | 4.23 | 4.09 | 3.91 |
+| 2021 | 4.12 | 4.08 | 3.87 | 3.60 | 3.51 | 3.36 |
+| 2023 | 4.94 | 4.88 | 4.58 | 4.41 | 4.39 | 4.23 |
+| 2025 | 5.27 | 5.22 | 4.96 | 4.82 | 4.81 | 4.63 |
+
+Variables decided with or after the outcome are excluded: interest rate, fees, denial reasons, and "initially payable to the institution," which lenders report as not applicable for loans not made (91% of 2018 applications coded that way were denied). Including that field would cut the 2018 gap by about 1.4 points through the outcome itself.
+
 **Forecasts.** For each year from 2014 to 2025, models are trained only on earlier years and use only information available at the end of the prior year. Benchmarks are last year's value and the 3 year average; the models are a weighted linear panel model and gradient boosting (scikit learn) using lagged gaps, the national gap, the White denial rate, unemployment, house price growth and the mortgage rate. Accuracy is weighted by Black application counts, and Diebold Mariano style tests compare each model with last year's value.
 
 | Model | Metro RMSE (pts) | Better than last year's value? |
@@ -84,7 +100,9 @@ src/
   estimate_areas.py      adjusted gaps by state and metro
   driver_regressions.py  panel regressions and national correlations
   forecast.py            rolling origin forecasts and accuracy tests
-  make_figures.py        the five figures
+  download_recent_rich.py  HMDA 2018 to 2025 with every applicant, loan and tract field
+  robustness.py          robustness ladder, 2018 to 2025
+  make_figures.py        the six figures
 tests/                   extraction checks
 results/tables/          every table behind the findings and figures
 results/figures/         figures
@@ -103,6 +121,8 @@ python3 -m src.estimate_national     # about 4 minutes, up to about 8 GB of memo
 python3 -m src.estimate_areas        # about 6 minutes
 python3 -m src.driver_regressions
 python3 -m src.forecast
+python3 -m src.download_recent_rich  # 2018 to 2025 again with all fields, about 2 hours
+python3 -m src.robustness            # about 25 minutes
 python3 -m src.make_figures
 python3 -m pytest -q
 ```
@@ -111,7 +131,8 @@ The estimates in `results/` were produced with this code on Python 3.13 with pyf
 
 ## Limitations
 
-* Public HMDA does not include credit scores, so part of the adjusted gap may reflect credit history differences the model cannot see.
+* Public HMDA does not include credit scores, so part of the adjusted gap may reflect credit history differences the model cannot see. First time buyer status is not reported either; applicant age is used as a proxy from 2018.
+* Before 2018, HMDA lacks debt to income, loan to value, property value and the other fields in the robustness ladder, so the long series rests on the basic model.
 * Areas below the size threshold are left out, so metro results describe larger markets.
 * Metro drivers come from the dominant state, not the metro itself.
 * Nineteen yearly observations limit what the national time series alone can show; the panel results carry most of the evidence.

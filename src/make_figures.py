@@ -129,6 +129,23 @@ def fig5(R):
     save(fig, "fig5_drivers")
 
 
+def fig6(L):
+    b = L[L.group == "black"].pivot(index="year", columns="step", values="gap_pts")
+    lines = [("1 full", "Similar debt and down payment (main full model)", GRY, "-"),
+             ("3 borrower", "Also home value, loan terms, age, sex, co-applicant", HSP, "--"),
+             ("4 application", "Also broker, preapproval, underwriting system, score model", BLK, ":"),
+             ("6 tract", "All of the above, same census tract", BLK, "-")]
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    for col, lab, c, ls in lines:
+        ax.plot(b.index, b[col], color=c, ls=ls, lw=2, marker="o", ms=3.5, label=lab)
+    ax.set_ylim(0, 7.5)
+    ax.set_xticks(b.index)
+    ax.set_ylabel("Extra denial rate for Black\napplicants (percentage points)")
+    ax.set_title("The gap shrinks only modestly as every reported variable is added")
+    ax.legend(loc="upper left")
+    save(fig, "fig6_robustness")
+
+
 def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig1(pd.read_csv(TABLES / "adjusted_gaps_national.csv"))
@@ -136,6 +153,8 @@ def main():
     fig3(pd.read_csv(TABLES / "gaps_by_area_year.csv", dtype={"area": str}))
     fig4(pd.read_csv(TABLES / "forecast_national_aggregate.csv"), pd.read_csv(TABLES / "forecast_accuracy.csv"))
     fig5(pd.read_csv(TABLES / "driver_regressions.csv"))
+    if (TABLES / "robustness_ladder.csv").exists():
+        fig6(pd.read_csv(TABLES / "robustness_ladder.csv"))
 
 
 if __name__ == "__main__":
