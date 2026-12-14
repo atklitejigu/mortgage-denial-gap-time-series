@@ -146,6 +146,36 @@ def fig6(L):
     save(fig, "fig6_robustness")
 
 
+def fig7(m, nat):
+    m = m.loc[2007:2025]
+    gap = nat[(nat.group == "black") & (nat.spec == "basic_fe")].set_index("year").gap_pts
+    fig, ax = plt.subplots(4, 1, figsize=(7.2, 8.2), sharex=True, gridspec_kw={"hspace": 0.45})
+    ax[0].plot(gap.index, gap, color="black", lw=2.2, marker="o", ms=3.5)
+    ax[0].set_ylabel("Points")
+    ax[0].set_ylim(0, 13)
+    ax[0].set_title("Black applicants' extra denial rate (adjusted)")
+    ax[1].plot(m.index, m.cpi_inflation, color=BLK, lw=2, label="CPI inflation")
+    ax[1].plot(m.index, m.core_pce_inflation, color=HSP, lw=2, ls="--", label="Core PCE inflation")
+    ax[1].axhline(0, color="black", lw=0.6)
+    ax[1].set_ylabel("Percent")
+    ax[1].legend(loc="upper left", ncol=2)
+    ax[1].set_title("Inflation: no steady link to the gap")
+    ax[2].plot(m.index, m.mortgage_rate, color=BLK, lw=2, label="30 year mortgage rate")
+    ax[2].plot(m.index, m.fed_funds, color=GRY, lw=2, ls="--", label="Federal funds rate")
+    ax[2].set_ylabel("Percent")
+    ax[2].set_ylim(0, 10.5)
+    ax[2].legend(loc="upper center", ncol=2)
+    ax[2].set_title("Interest rates: the gap rises when rates rise")
+    ax[3].plot(m.index, m.sloos_tightening, color=BLK, lw=2)
+    ax[3].axhline(0, color="black", lw=0.6)
+    ax[3].set_ylabel("Net % of banks")
+    ax[3].set_title("Banks tightening mortgage standards: the strongest link")
+    ax[3].set_xticks(range(2007, 2026, 2))
+    for a, l in zip(ax, "abcd"):
+        letter(a, l, -0.1)
+    save(fig, "fig7_macro")
+
+
 def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig1(pd.read_csv(TABLES / "adjusted_gaps_national.csv"))
@@ -155,6 +185,9 @@ def main():
     fig5(pd.read_csv(TABLES / "driver_regressions.csv"))
     if (TABLES / "robustness_ladder.csv").exists():
         fig6(pd.read_csv(TABLES / "robustness_ladder.csv"))
+    if (TABLES / "drivers_macro_national_year.csv").exists():
+        fig7(pd.read_csv(TABLES / "drivers_macro_national_year.csv").set_index("year"),
+             pd.read_csv(TABLES / "adjusted_gaps_national.csv"))
 
 
 if __name__ == "__main__":

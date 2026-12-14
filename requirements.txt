@@ -3,6 +3,7 @@ numpy
 scipy
 scikit-learn
 pyfixest
+statsmodels
 matplotlib
 openpyxl
 pytest

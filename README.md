@@ -9,7 +9,8 @@ This project measures how much more often Black applicants are denied home purch
 3. **It appears almost everywhere.** Estimated metro by metro, the adjusted gap is positive in 99.9% of 2,066 metro years and statistically significant in 94.6%.
 4. **Tight credit and flat house prices widen it.** Within the same area over time, a 1 point rise in the White denial rate goes with a 0.24 to 0.29 point rise in the Black gap, so tightening falls more than proportionally on Black applicants. One extra point of house price growth narrows the gap by 0.04 to 0.07 points. Local unemployment has no clear effect once area and year are held fixed.
 5. **Every other variable public HMDA reports explains little of it.** Adding home value, loan terms, applicant age (a proxy for first time buyers), sex, co-applicant, broker or direct application, preapproval, underwriting system and credit score model, and then comparing applicants in the same census tract, leaves 79% of the gap in 2018 and 88% in 2025. With all controls the gap still rises, from 3.9 points in 2018 to 4.6 points in 2025.
-6. **Its own history is the best forecast.** In rolling one year ahead forecasts for 2014 to 2025, a simple 3 year average beat models that add economic drivers. About half of the year to year movement in a metro's estimated gap is sampling noise, so averaging pays and extra predictors overfit.
+6. **Interest rates and lender tightening matter more than inflation or growth.** Over 2007 to 2025, allowing for the downward trend, the national gap rises about 0.6 points for each 1 point rise in the 30 year mortgage rate and moves with the share of banks tightening mortgage standards. Inflation shows only a weak link (core PCE, p = 0.05; CPI, p = 0.10), and real GDP and income growth show none, nationally or within states.
+7. **Its own history is the best forecast.** In rolling one year ahead forecasts for 2014 to 2025, a simple 3 year average beat models that add economic drivers. About half of the year to year movement in a metro's estimated gap is sampling noise, so averaging pays and extra predictors overfit.
 
 ![National gap](results/figures/fig1_national_gaps.png)
 
@@ -30,6 +31,10 @@ Adjusted Black gap, 2018 to 2025, as more variables are added. Every line uses t
 ![Drivers](results/figures/fig5_drivers.png)
 
 Panel regressions of area gaps on local conditions with area and year fixed effects, weighted by inverse sampling variance; 95% confidence intervals clustered by area.
+
+![Macro](results/figures/fig7_macro.png)
+
+The national adjusted gap next to inflation, interest rates and the share of banks tightening mortgage standards, 2007 to 2025.
 
 ![Forecasts](results/figures/fig4_forecasts.png)
 
@@ -76,6 +81,19 @@ Income and loan to income enter as 20 quantile bins within each year. The full m
 
 Variables decided with or after the outcome are excluded: interest rate, fees, denial reasons, and "initially payable to the institution," which lenders report as not applicable for loans not made (91% of 2018 applications coded that way were denied). Including that field would cut the 2018 gap by about 1.4 points through the outcome itself.
 
+**Broader economy.** Fifteen national series from FRED (CPI, core CPI, PCE and core PCE inflation; real GDP, real disposable income and real median household income growth; consumer sentiment; the 10 year minus 2 year Treasury spread; bank mortgage delinquency; the mortgage rate, federal funds rate, unemployment, house price growth and lender tightening) are compared with the national gap two ways: correlations in levels and in year over year changes, and a regression of the gap on each variable plus a linear trend, with Newey West standard errors. With 19 years, variables are tested one at a time; rates, inflation and tightening moved together after 2021, so their effects cannot be fully separated, and with 15 tests about one could pass at the 5% level by chance. State real per capita income growth and real GDP growth are added to the area panel with area and year effects.
+
+| Variable (national, with trend) | Change in gap per unit | p value |
+|---|---|---|
+| 30 year mortgage rate (per point) | +0.57 | below 0.001 |
+| Federal funds rate (per point) | +0.39 | below 0.001 |
+| Banks tightening standards (per 10 points net) | +0.35 | below 0.001 |
+| 10 year minus 2 year spread (per point) | -0.66 | 0.003 |
+| Core PCE inflation (per point) | +0.49 | 0.05 |
+| CPI inflation (per point) | +0.23 | 0.10 |
+| Real GDP growth (per point) | -0.05 | 0.46 |
+| State real income growth (panel, per point) | -0.03 | 0.39 (metros) |
+
 **Forecasts.** For each year from 2014 to 2025, models are trained only on earlier years and use only information available at the end of the prior year. Benchmarks are last year's value and the 3 year average; the models are a weighted linear panel model and gradient boosting (scikit learn) using lagged gaps, the national gap, the White denial rate, unemployment, house price growth and the mortgage rate. Accuracy is weighted by Black application counts, and Diebold Mariano style tests compare each model with last year's value.
 
 | Model | Metro RMSE (pts) | Better than last year's value? |
@@ -102,7 +120,8 @@ src/
   forecast.py            rolling origin forecasts and accuracy tests
   download_recent_rich.py  HMDA 2018 to 2025 with every applicant, loan and tract field
   robustness.py          robustness ladder, 2018 to 2025
-  make_figures.py        the six figures
+  macro_drivers.py       inflation, growth, income, rates and the gap
+  make_figures.py        the seven figures
 tests/                   extraction checks
 results/tables/          every table behind the findings and figures
 results/figures/         figures
@@ -123,6 +142,7 @@ python3 -m src.driver_regressions
 python3 -m src.forecast
 python3 -m src.download_recent_rich  # 2018 to 2025 again with all fields, about 2 hours
 python3 -m src.robustness            # about 25 minutes
+python3 -m src.macro_drivers
 python3 -m src.make_figures
 python3 -m pytest -q
 ```

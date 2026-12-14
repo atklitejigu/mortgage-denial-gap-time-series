@@ -4,7 +4,9 @@ Saves raw files to data/drivers/:
   list1_2023.xlsx            Census county to metro (CBSA) delineation, July 2023
   fred_<SERIES>.csv          FRED series: national mortgage rate, unemployment and house
                              prices; Fed loan officer survey on mortgage standards; and
-                             unemployment rate and house price index for every state
+                             unemployment rate and house price index for every state;
+                             inflation (CPI, PCE), GDP, income, sentiment, Treasury yields,
+                             mortgage delinquency; state per capita income and real GDP
 No API key is needed. Files already downloaded are skipped; failures are listed at the end.
 
 Run: python3 -m src.download_drivers
@@ -27,7 +29,21 @@ NATIONAL = {
     "DRTSPM": "Loan officer survey: net % tightening, prime mortgages (to 2014)",
     "SUBLPDHMSENQ": "Loan officer survey: net % tightening, GSE eligible mortgages (2015 on)",
     "SUBLPDHMSKNQ": "Loan officer survey: net % tightening, government mortgages (2015 on)",
+    # broader economy, added for the macro analysis
+    "CPIAUCSL": "Consumer price index, all items, monthly",
+    "CPILFESL": "Consumer price index, less food and energy (core), monthly",
+    "PCEPI": "PCE price index, monthly",
+    "PCEPILFE": "PCE price index, less food and energy (core), monthly",
+    "GDPC1": "Real GDP, quarterly",
+    "DSPIC96": "Real disposable personal income, monthly",
+    "MEHOINUSA672N": "Real median household income, annual",
+    "UMCSENT": "University of Michigan consumer sentiment, monthly",
+    "GS10": "10 year Treasury yield, monthly",
+    "GS2": "2 year Treasury yield, monthly",
+    "DRSFRMACBS": "Delinquency rate, single family residential mortgages, all banks, quarterly",
 }
+# State series: unemployment rate, house price index, per capita personal income, real GDP
+STATE_SUFFIXES = ("UR", "STHPI", "PCPI", "RGSP")
 
 
 def get(url, path):
@@ -51,7 +67,7 @@ def main():
     jobs = [(CENSUS, OUT / "list1_2023.xlsx")]
     jobs += [(FRED.format(sid=s), OUT / f"fred_{s}.csv") for s in NATIONAL]
     for st in config.STATES:
-        for suffix in ("UR", "STHPI"):
+        for suffix in STATE_SUFFIXES:
             sid = f"{st}{suffix}"
             jobs.append((FRED.format(sid=sid), OUT / f"fred_{sid}.csv"))
     for i, (url, path) in enumerate(jobs, 1):
