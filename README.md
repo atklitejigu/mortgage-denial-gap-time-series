@@ -14,31 +14,31 @@ This project measures how much more often Black applicants are denied home purch
 
 ![National gap](results/figures/fig1_national_gaps.png)
 
-Raw gap and adjusted gaps, Black minus non Hispanic White denial rate. Bands are 95% confidence intervals with standard errors clustered by lender.
+**Figure 1.** Raw gap and adjusted gaps, Black minus non Hispanic White denial rate. Bands are 95% confidence intervals with standard errors clustered by lender.
 
 ![Denial rates](results/figures/fig2_denial_rates.png)
 
-Share of decided home purchase applications denied, by group. Denial rates halved or more for every group, but the Black to White ratio is now higher than in 2007.
+**Figure 2.** Share of decided home purchase applications denied, by group. Denial rates halved or more for every group, but the Black to White ratio is now higher than in 2007.
 
 ![Metro gaps](results/figures/fig3_metro_gaps.png)
 
-Distribution of adjusted gaps across metros (CBSAs with at least 300 Black and 300 White decided applications in the year).
+**Figure 3.** Distribution of adjusted gaps across metros (CBSAs with at least 300 Black and 300 White decided applications in the year).
 
-![Robustness](results/figures/fig6_robustness.png)
+![Robustness](results/figures/fig4_robustness.png)
 
-Adjusted Black gap, 2018 to 2025, as more variables are added. Every line uses the same applicants.
+**Figure 4.** Adjusted Black gap, 2018 to 2025, as more variables are added. Every line uses the same applicants.
 
 ![Drivers](results/figures/fig5_drivers.png)
 
-Panel regressions of area gaps on local conditions with area and year fixed effects, weighted by inverse sampling variance; 95% confidence intervals clustered by area.
+**Figure 5.** Panel regressions of area gaps on local conditions with area and year fixed effects, weighted by inverse sampling variance; 95% confidence intervals clustered by area.
 
-![Macro](results/figures/fig7_macro.png)
+![Macro](results/figures/fig6_macro.png)
 
-The national adjusted gap next to inflation, interest rates and the share of banks tightening mortgage standards, 2007 to 2025.
+**Figure 6.** The national adjusted gap next to inflation, interest rates and the share of banks tightening mortgage standards, 2007 to 2025.
 
-![Forecasts](results/figures/fig4_forecasts.png)
+![Forecasts](results/figures/fig7_forecasts.png)
 
-(a) One year ahead forecasts of metro gaps averaged with weights equal to Black application counts. (b) Root mean squared error over 1,341 metro year forecasts.
+**Figure 7.** (a) One year ahead forecasts of metro gaps averaged with weights equal to Black application counts. (b) Root mean squared error over 1,341 metro year forecasts.
 
 ## Data
 

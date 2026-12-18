@@ -72,7 +72,7 @@ def fig3(g):
     save(fig, "fig3_metro_gaps")
 
 
-def fig4(N, A):
+def fig7(N, A):
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 3.3), gridspec_kw={"width_ratios": [1.9, 1], "wspace": 0.75})
     a1.plot(N.year, N.basic_gap, color="black", lw=2.2, marker="o", ms=4, label="Actual gap")
     for k, lab, c, ls in [("naive", "Forecast: last year's gap", GRY, "--"), ("avg3", "Forecast: average of last 3 years", BLK, "-"),
@@ -98,7 +98,7 @@ def fig4(N, A):
     a2.set_title("Lower is better")
     letter(a1, "a")
     letter(a2, "b", -0.75)
-    save(fig, "fig4_forecasts")
+    save(fig, "fig7_forecasts")
 
 
 def fig5(R):
@@ -129,7 +129,7 @@ def fig5(R):
     save(fig, "fig5_drivers")
 
 
-def fig6(L):
+def fig4(L):
     b = L[L.group == "black"].pivot(index="year", columns="step", values="gap_pts")
     lines = [("1 full", "Similar debt and down payment (main full model)", GRY, "-"),
              ("3 borrower", "Also home value, loan terms, age, sex, co-applicant", HSP, "--"),
@@ -143,10 +143,10 @@ def fig6(L):
     ax.set_ylabel("Extra denial rate for Black\napplicants (percentage points)")
     ax.set_title("The gap shrinks only modestly as every reported variable is added")
     ax.legend(loc="upper left")
-    save(fig, "fig6_robustness")
+    save(fig, "fig4_robustness")
 
 
-def fig7(m, nat):
+def fig6(m, nat):
     m = m.loc[2007:2025]
     gap = nat[(nat.group == "black") & (nat.spec == "basic_fe")].set_index("year").gap_pts
     fig, ax = plt.subplots(4, 1, figsize=(7.2, 8.2), sharex=True, gridspec_kw={"hspace": 0.45})
@@ -173,7 +173,7 @@ def fig7(m, nat):
     ax[3].set_xticks(range(2007, 2026, 2))
     for a, l in zip(ax, "abcd"):
         letter(a, l, -0.1)
-    save(fig, "fig7_macro")
+    save(fig, "fig6_macro")
 
 
 def main():
@@ -181,12 +181,12 @@ def main():
     fig1(pd.read_csv(TABLES / "adjusted_gaps_national.csv"))
     fig2(pd.read_csv(TABLES / "raw_denial_rates_by_year.csv"))
     fig3(pd.read_csv(TABLES / "gaps_by_area_year.csv", dtype={"area": str}))
-    fig4(pd.read_csv(TABLES / "forecast_national_aggregate.csv"), pd.read_csv(TABLES / "forecast_accuracy.csv"))
+    fig7(pd.read_csv(TABLES / "forecast_national_aggregate.csv"), pd.read_csv(TABLES / "forecast_accuracy.csv"))
     fig5(pd.read_csv(TABLES / "driver_regressions.csv"))
     if (TABLES / "robustness_ladder.csv").exists():
-        fig6(pd.read_csv(TABLES / "robustness_ladder.csv"))
+        fig4(pd.read_csv(TABLES / "robustness_ladder.csv"))
     if (TABLES / "drivers_macro_national_year.csv").exists():
-        fig7(pd.read_csv(TABLES / "drivers_macro_national_year.csv").set_index("year"),
+        fig6(pd.read_csv(TABLES / "drivers_macro_national_year.csv").set_index("year"),
              pd.read_csv(TABLES / "adjusted_gaps_national.csv"))
 
 
